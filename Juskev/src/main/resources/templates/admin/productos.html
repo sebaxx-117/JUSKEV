@@ -21,6 +21,18 @@
     <div th:if="${exito}" class="alert-exito" th:text="${exito}"></div>
     <div th:if="${error}" class="alert-error" th:text="${error}"></div>
 
+    <div class="stock-alertas">
+      <div class="alerta-card alerta-critica" th:if="${!#lists.isEmpty(sinStock)}">
+       ❌ <strong th:text="${#lists.size(sinStock)}"></strong> productos sin stock
+       </div>
+      <div class="alerta-card alerta-baja" th:if="${!#lists.isEmpty(stockBajo)}">
+        ⚠️ <strong th:text="${#lists.size(stockBajo)}"></strong> productos con stock bajo (≤5 und.)
+      </div>
+    </div>
+
+<div class="admin-card">
+  <table class="admin-table">
+
     <div class="admin-card">
       <table class="admin-table">
         <thead>
@@ -55,11 +67,18 @@
               <div th:if="${p.descuento > 0}" class="descuento-label"
                    th:text="'-' + ${p.descuento} + '%'"></div>
             </td>
+            
             <td>
-              <span th:text="${p.stock}"
+            <form th:action="@{/admin/productos/stock/{id}(id=${p.id})}"
+                  method="post" class="stock-form">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              <input type="number" name="stock" th:value="${p.stock}" min="0"
+                    class="stock-input"
                     th:classappend="${p.stock == 0} ? 'stock-cero' : (${p.stock <= 5} ? 'stock-bajo-label' : '')">
-              </span>
+              <button type="submit" class="btn-accion btn-completar" title="Guardar stock">✔</button>
+              </form>
             </td>
+
             <td>
               <span th:if="${p.activo and p.stock > 0}" class="estado-badge estado-completado">Activo</span>
               <span th:if="${p.activo and p.stock == 0}" class="estado-badge estado-pendiente">Sin Stock</span>

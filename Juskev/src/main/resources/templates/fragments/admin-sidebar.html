@@ -19,11 +19,7 @@
        class="sidebar-link">
       <span class="sidebar-icon">👕</span> Productos
     </a>
-    <a th:href="@{/admin/stock}"
-       th:classappend="${currentUri != null and currentUri.contains('/stock')} ? 'active'"
-       class="sidebar-link">
-      <span class="sidebar-icon">📦</span> Stock
-    </a>
+    
     <a th:href="@{/admin/clientes}"
        th:classappend="${currentUri != null and currentUri.contains('/clientes')} ? 'active'"
        class="sidebar-link">

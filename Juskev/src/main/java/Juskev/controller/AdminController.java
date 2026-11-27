@@ -50,6 +50,8 @@ public class AdminController {
         model.addAttribute("currentUri", request.getRequestURI());
         model.addAttribute("productos", productoService.obtenerTodosParaAdmin());
         model.addAttribute("categorias", Producto.Categoria.values());
+        model.addAttribute("stockBajo", productoService.obtenerConStockBajo());
+        model.addAttribute("sinStock", productoService.obtenerSinStock());
         return "admin/productos";
     }
 
@@ -103,14 +105,10 @@ public class AdminController {
         return "redirect:/admin/productos";
     }
 
-    // ─── STOCK ───
+    // ─── STOCK (unificado en Productos) ───
     @GetMapping("/stock")
-    public String stock(Model model, HttpServletRequest request) {
-        model.addAttribute("currentUri", request.getRequestURI());
-        model.addAttribute("todos", productoService.obtenerTodosParaAdmin());
-        model.addAttribute("stockBajo", productoService.obtenerConStockBajo());
-        model.addAttribute("sinStock", productoService.obtenerSinStock());
-        return "admin/stock";
+    public String stock() {
+        return "redirect:/admin/productos";
     }
 
     // ─── CLIENTES ───

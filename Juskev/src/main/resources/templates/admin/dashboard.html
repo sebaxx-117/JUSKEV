@@ -107,7 +107,7 @@
       <div class="admin-card">
         <div class="admin-card-header">
           <h2>⚠️ Stock Bajo</h2>
-          <a th:href="@{/admin/stock}" class="link-ver-todos">Gestionar →</a>
+          <a th:href="@{/admin/productos}" class="link-ver-todos">Gestionar →</a>
         </div>
         <div th:if="${#lists.isEmpty(stockBajo)}" class="empty-state empty-ok">
           ✅ Todo el stock está bien
@@ -142,7 +142,7 @@
         <span class="acceso-icono">📦</span>
         <span>Ver Pedidos</span>
       </a>
-      <a th:href="@{/admin/stock}" class="acceso-card acceso-stock">
+      <a th:href="@{/admin/productos}" class="acceso-card acceso-stock">
         <span class="acceso-icono">📊</span>
         <span>Gestionar Stock</span>
       </a>

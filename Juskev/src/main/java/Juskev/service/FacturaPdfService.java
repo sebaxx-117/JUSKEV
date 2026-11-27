@@ -10,6 +10,7 @@ import Juskev.model.DetallePedido;
 import Juskev.model.Pedido;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.math.BigDecimal;
 
 import java.io.ByteArrayOutputStream;
 import java.time.format.DateTimeFormatter;
@@ -151,17 +152,34 @@ public class FacturaPdfService {
             }
             doc.add(tabla);
 
-            // ─── TOTAL ───
-            Table totales = new Table(UnitValue.createPercentArray(new float[]{70, 30}))
-                .setWidth(UnitValue.createPercentValue(100)).setMarginTop(8);
+            // ─── TOTALES (subtotal, descuento y total por separado) ───
+            BigDecimal subtotal  = BigDecimal.ZERO;
+            BigDecimal descuento = BigDecimal.ZERO;
+            for (DetallePedido d : pedido.getDetalles()) {
+                 subtotal  = subtotal.add(d.getSubtotalSinDescuento());
+                descuento = descuento.add(d.getValorDescuento());
+            }
+            BigDecimal total = subtotal.subtract(descuento);
+
+            Table totales = new Table(UnitValue.createPercentArray(new float[]{55, 45}))
+                  .setWidth(UnitValue.createPercentValue(100)).setMarginTop(8);
             totales.addCell(new Cell().setBorder(com.itextpdf.layout.borders.Border.NO_BORDER));
-            Cell totalCell = new Cell()
+
+            Table resumen = new Table(UnitValue.createPercentArray(new float[]{50, 50}))
+                .setWidth(UnitValue.createPercentValue(100));
+            filaResumen(resumen, "Subtotal", "$" + String.format("%,.0f", subtotal));
+            filaResumen(resumen, "Descuento", "-$" + String.format("%,.0f", descuento));
+
+            Cell totalCell = new Cell(1, 2)
                 .setBackgroundColor(GOLD).setPadding(12)
                 .setBorder(com.itextpdf.layout.borders.Border.NO_BORDER);
             totalCell.add(new Paragraph("TOTAL").setFontSize(10).setBold().setFontColor(DARK));
-            totalCell.add(new Paragraph("$" + String.format("%,.0f", pedido.getTotal()))
+            totalCell.add(new Paragraph("$" + String.format("%,.0f", total))
                 .setFontSize(18).setBold().setFontColor(DARK));
-            totales.addCell(totalCell);
+            resumen.addCell(totalCell);
+
+            totales.addCell(new Cell().setBorder(com.itextpdf.layout.borders.Border.NO_BORDER)
+                .setPadding(0).add(resumen));
             doc.add(totales);
 
             // ─── PIE DE PÁGINA ───
@@ -186,4 +204,13 @@ public class FacturaPdfService {
         double luminance = 0.299 * r + 0.587 * g + 0.114 * b;
         return luminance < 128;
     }
+    /** Fila "etiqueta ........ valor" del resumen de totales. */
+    private void filaResumen(Table t, String etiqueta, String valor) {
+        t.addCell(new Cell().setBorder(com.itextpdf.layout.borders.Border.NO_BORDER).setPadding(6)
+            .add(new Paragraph(etiqueta).setFontSize(10).setFontColor(MID_GRAY)));
+        t.addCell(new Cell().setBorder(com.itextpdf.layout.borders.Border.NO_BORDER).setPadding(6)
+            .setTextAlignment(TextAlignment.RIGHT)
+            .add(new Paragraph(valor).setFontSize(10).setBold()));
+}
+
 }

@@ -134,7 +134,7 @@ public class ProductoService {
 
     public void actualizarStock(Long id, int nuevoStock) {
         productoRepository.findById(id).ifPresent(p -> {
-            p.setStock(nuevoStock);
+            p.setStock(Math.max(0, nuevoStock));
             productoRepository.save(p);
         });
     }
